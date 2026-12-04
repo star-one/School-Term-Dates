@@ -15,8 +15,12 @@
  *    holiday) the NEXT year that has data becomes the current year from the day after the
  *    previous year's last day of term. If there is no later year, the last year stays current.
  *  - Term time = today falls inside any Term A / Term B period; otherwise Holiday time.
- *  - The half-term break is the gap between Term A and Term B with leading/trailing weekends
- *    trimmed, so it normally reads Monday to Friday (see termDatesBreak()).
+ *  - Appearance: %SETTINGSDATA% is substituted from the hidden #settingsdata field in
+ *    settings.php. It holds the infobox wording, the infobox / term card colours and any custom
+ *    CSS as base64-encoded JSON, so nothing typed in settings.php can break out of the PHP string
+ *    below. It is decoded and validated again here (colours must be #rrggbb, "<" is removed from
+ *    the custom CSS). If it is missing or invalid, the defaults are used. The colours become CSS
+ *    custom properties on .term-dates; the custom CSS follows the default styles, so it overrides them.
  *  - "Add to calendar" builds an .ics file in the browser: a one-day "term starts" event, a
  *    one-day "term ends" event, and a multi-day half-term event, all marked transparent
  *    (they do not block the user's time).
@@ -37,7 +41,7 @@
  *     years, and "2026" when the year starts and ends in the same calendar year (e.g. a
  *     January-December school year in the southern hemisphere).
  *  5. Wording and format: "Term A", "Half term", "holiday", "half term" and the date format
- *     'D j M' (termDatesFmt(), term cards) and 'l j F' (termDatesFmtLong(), countdown banner) are plain strings; localise them as needed. Calendar event
+ *     'j M Y' (termDatesFmt()) are plain strings; localise them as needed. Calendar event
  *     titles are in termDatesCalendarData().
  *  6. Layout: .term-dates__columns uses three equal columns from 48em; change
  *     grid-template-columns if there are not three terms (e.g. repeat(4, 1fr)).
@@ -47,6 +51,7 @@
  *     here, and render it - the parsing/escaping pattern in this file is the one to copy.
  */
 $yearsJson = '%YEARSJSON%';
+$settingsData = '%SETTINGSDATA%'; // base64 JSON from the hidden #settingsdata field
 $widgetID  = 'widget_' . uniqid();
 
 if (!function_exists('termDatesClean')) {
@@ -64,16 +69,9 @@ if (!function_exists('termDatesClean')) {
         return $d;
     }
 
-    /* Dates on the term cards: day of week, no year (the school year heading implies it), e.g. "Wed 2 Sep". */
     function termDatesFmt($d)
     {
-        return $d->format('D j M');
-    }
-
-    /* Dates in the countdown banner, written out in full, e.g. "Friday 23 October". */
-    function termDatesFmtLong($d)
-    {
-        return $d->format('l j F');
+        return $d->format('j M Y');
     }
 
     /* "2026/27", or "2026" when the year starts and ends in the same calendar year. */
@@ -142,24 +140,107 @@ if (!function_exists('termDatesClean')) {
         return 'This is in ' . $n . ' ' . $unit . $possessive . ' time.';
     }
 
-    /* Half-term break between Term A and Term B, shown the way school calendars show it: the
-     * gap between the two terms with any leading and trailing weekend trimmed off (so a break
-     * that follows a Friday and precedes a Monday is Monday-Friday). Returns null when nothing
-     * is left, i.e. the terms are back to back or only a weekend separates them.
-     * Weekend days are ISO weekdays 6 and 7 (Saturday, Sunday); change the test below for a
-     * jurisdiction with a different weekend (e.g. Friday and Saturday = 5 and 6). */
+    /* Half-term break between Term A and Term B, or null when they are back to back. */
     function termDatesBreak($t)
     {
         $from = $t['ae']->modify('+1 day');
         $to   = $t['bs']->modify('-1 day');
-        while ($from <= $to && (int)$from->format('N') >= 6) { $from = $from->modify('+1 day'); }
-        while ($to >= $from && (int)$to->format('N') >= 6) { $to = $to->modify('-1 day'); }
         return ($from <= $to) ? array($from, $to) : null;
+    }
+
+    /* Default appearance settings; these are the values used when nothing has been saved. */
+    function termDatesDefaults()
+    {
+        return array(
+            'infobox_term_text'    => 'The next school holiday starts on',
+            'infobox_holiday_text' => 'The next school half term starts on',
+            'next_background'      => '#0f7a52',
+            'next_text'            => '#ffffff',
+            'autumn_colour'        => '#c2570c',
+            'spring_colour'        => '#b7d2ff',
+            'summer_colour'        => '#ffff88',
+            'card_background'      => '#ffffff',
+            'custom_css'           => ''
+        );
+    }
+
+    /* Decode + validate the base64 JSON settings; anything missing or invalid falls back to the default. */
+    function termDatesSettings($b64)
+    {
+        $s = termDatesDefaults();
+        $raw = base64_decode((string)$b64, true);
+        $data = ($raw !== false) ? json_decode($raw, true) : null;
+        if (!is_array($data)) { return $s; }
+        foreach (array('infobox_term_text', 'infobox_holiday_text') as $k) {
+            if (isset($data[$k]) && is_string($data[$k])) {
+                $v = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $data[$k]));
+                if ($v !== '') { $s[$k] = (strlen($v) > 255) ? substr($v, 0, 255) : $v; }
+            }
+        }
+        foreach (array('next_background', 'next_text', 'autumn_colour', 'spring_colour', 'summer_colour', 'card_background') as $k) {
+            if (isset($data[$k]) && is_string($data[$k]) && preg_match('/^#[0-9a-fA-F]{6}$/', $data[$k])) {
+                $s[$k] = strtolower($data[$k]);
+            }
+        }
+        if (isset($data['custom_css']) && is_string($data['custom_css'])) {
+            // "<" is never needed in CSS; removing it means the CSS cannot close the style element.
+            $css = trim(str_replace('<', '', $data['custom_css']));
+            $s['custom_css'] = (strlen($css) > 20000) ? substr($css, 0, 20000) : $css;
+        }
+        return $s;
+    }
+
+    /* WCAG relative luminance of a #rrggbb colour. */
+    function termDatesLuminance($hex)
+    {
+        $hex = ltrim($hex, '#');
+        $c = array();
+        foreach (array(0, 2, 4) as $o) {
+            $v = hexdec(substr($hex, $o, 2)) / 255;
+            $c[] = ($v <= 0.03928) ? $v / 12.92 : pow(($v + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    }
+
+    /* White or dark text, whichever reads better on the given background. */
+    function termDatesContrast($hex)
+    {
+        $l = termDatesLuminance($hex);
+        $white = 1.05 / ($l + 0.05);
+        $dark = ($l + 0.05) / (termDatesLuminance('#1d2733') + 0.05);
+        return ($white >= $dark) ? '#ffffff' : '#1d2733';
+    }
+
+    /* CSS for the chosen colours (as custom properties), then the custom CSS so it overrides the defaults. */
+    function termDatesStyle($s)
+    {
+        $map = array(
+            'next_background' => '--td-next-bg', 'next_text' => '--td-next-fg',
+            'autumn_colour' => '--td-autumn', 'spring_colour' => '--td-spring', 'summer_colour' => '--td-summer',
+            'card_background' => '--td-card-bg'
+        );
+        $decl = array();
+        foreach ($map as $k => $prop) {
+            $decl[] = $prop . ':' . $s[$k];
+            if (substr($k, -7) === '_colour') { $decl[] = $prop . '-fg:' . termDatesContrast($s[$k]); }
+        }
+        return '.term-dates{' . implode(';', $decl) . '}' . "\n" . $s['custom_css'];
+    }
+
+    function termDatesTime($d)
+    {
+        return '<time datetime="' . termDatesEsc($d->format('Y-m-d')) . '">' . termDatesEsc(termDatesFmt($d)) . '</time>';
+    }
+
+    /* One labelled row of a term card: a term/break marker plus a definition-list term and value. */
+    function termDatesPeriod($type, $label, $value)
+    {
+        return '<div class="term-dates__period term-dates__period--' . $type . '"><dt class="term-dates__label">' . $label . '</dt>' . $value . '</div>';
     }
 
     function termDatesRange($from, $to)
     {
-        return '<p>' . termDatesEsc(termDatesFmt($from)) . ' <em>to</em> ' . termDatesEsc(termDatesFmt($to)) . '</p>';
+        return '<dd class="term-dates__range">' . termDatesTime($from) . ' <span class="term-dates__to">to</span> ' . termDatesTime($to) . '</dd>';
     }
 
     function termDatesRenderYear($y, $withCalendar, $widgetID, $headingId)
@@ -167,15 +248,15 @@ if (!function_exists('termDatesClean')) {
         $label = termDatesYearLabel($y);
         $out  = '<h2 id="' . $headingId . '" class="term-dates__year-title">School year ' . termDatesEsc($label) . '</h2>';
         $out .= '<div class="term-dates__columns">';
-        foreach ($y['terms'] as $t) {
-            $out .= '<div class="term-dates__column"><div class="term-dates__card">';
-            $out .= '<h3 class="term-dates term">' . termDatesEsc($t['label']) . '</h3>';
-            $out .= '<p class="term-dates__label">Term A</p>' . termDatesRange($t['as'], $t['ae']);
-            $out .= '<p class="term-dates__label">Half term</p>';
+        foreach ($y['terms'] as $key => $t) {
+            $out .= '<div class="term-dates__column"><article class="term-dates__card term-dates__card--' . termDatesEsc($key) . '">';
+            $out .= '<h3 class="term-dates__term">' . termDatesEsc($t['label']) . '</h3>';
+            $out .= '<dl class="term-dates__periods">';
+            $out .= termDatesPeriod('term', 'Term A', termDatesRange($t['as'], $t['ae']));
             $b = termDatesBreak($t);
-            $out .= $b ? termDatesRange($b[0], $b[1]) : '<p>No break between Term A and Term B</p>';
-            $out .= '<p class="term-dates__label">Term B</p>' . termDatesRange($t['bs'], $t['be']);
-            $out .= '</div></div>';
+            $out .= termDatesPeriod('break', 'Half term', $b ? termDatesRange($b[0], $b[1]) : '<dd class="term-dates__note">No break between Term A and Term B</dd>');
+            $out .= termDatesPeriod('term', 'Term B', termDatesRange($t['bs'], $t['be']));
+            $out .= '</dl></article></div>';
         }
         $out .= '</div>';
         if ($withCalendar) {
@@ -206,6 +287,7 @@ if (!function_exists('termDatesClean')) {
 }
 
 $years = termDatesClean($yearsJson);
+$settings = termDatesSettings($settingsData);
 $today = new DateTimeImmutable('today', new DateTimeZone('Europe/London'));
 
 /* Classify years: current / future / past.
@@ -266,36 +348,47 @@ if ($inside) {
 }
 ?>
 <style>
-.term-dates { --td-gap: 1rem; --td-space: 0.75rem; --td-fg: #1d2733; --td-muted: #5d6b7a; --td-border: #ddd; --td-accent: #1f5fbf; --td-card: #fff; color: var(--td-fg); font-size: 1rem; line-height: 1.4; max-width: 100%; box-sizing: border-box; }
+.term-dates { --td-gap: 1rem; --td-space: 1rem; --td-radius: 0.75rem; --td-fg: #1d2733; --td-muted: #5d6b7a; --td-border: #dde3ea; --td-accent: #1f5fbf; --td-card-bg: #ffffff; --td-break-bg: #f3f6f9; --td-next-bg: #0f7a52; --td-next-fg: #ffffff; --td-autumn: #c2570c; --td-autumn-fg: #ffffff; --td-spring: #b7d2ff; --td-spring-fg: #1d2733; --td-summer: #ffff88; --td-summer-fg: #1d2733; color: var(--td-fg); font-size: 1rem; line-height: 1.4; max-width: 100%; box-sizing: border-box; }
 .term-dates *, .term-dates *::before, .term-dates *::after { box-sizing: border-box; }
 .term-dates__section { display: flex; flex-direction: column; gap: var(--td-gap); }
-.term-dates__next { color: #fff; background: #0f7a52; padding: 2em; }
+.term-dates__next { color: var(--td-next-fg); background: var(--td-next-bg); padding: 2em; }
+.term-dates .term-dates__next h2, .term-dates .term-dates__next p { color: inherit; }
 .term-dates__columns { display: grid; grid-template-columns: 1fr; gap: var(--td-gap); }
 .term-dates__column { min-width: 0; }
-.term-dates__card { border: 1px solid var(--td-border); border-radius: 0.5rem; padding: var(--td-space); background: var(--td-card); height: 100%; }
-.term-dates__label { font-weight: 600; color: var(--td-muted); margin-bottom: 0.25rem; }
+.term-dates__card { --td-term: var(--td-accent); --td-term-fg: #ffffff; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid var(--td-border); border-radius: var(--td-radius); background: var(--td-card-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+.term-dates__card--autumn { --td-term: var(--td-autumn); --td-term-fg: var(--td-autumn-fg); }
+.term-dates__card--spring { --td-term: var(--td-spring); --td-term-fg: var(--td-spring-fg); }
+.term-dates__card--summer { --td-term: var(--td-summer); --td-term-fg: var(--td-summer-fg); }
+.term-dates .term-dates__term { margin: 0; padding: 0.75rem 1rem; background: var(--td-term); color: var(--td-term-fg); font-size: 1.25rem; letter-spacing: 0.02em; }
+.term-dates__periods { display: grid; gap: 0.75rem; margin: 0; padding: var(--td-space); }
+.term-dates__period { margin: 0; padding: 0.125rem 0 0.125rem 0.75rem; border-left: 0.25rem solid var(--td-term); }
+.term-dates__period--break { padding: 0.5rem 0.75rem; border-left-style: dashed; border-radius: 0 0.5rem 0.5rem 0; background: var(--td-break-bg); }
+.term-dates__label { margin: 0; color: var(--td-muted); font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.term-dates__range { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.term-dates__to { margin: 0 0.25em; color: var(--td-muted); font-style: italic; font-weight: 400; }
+.term-dates__note { margin: 0; color: var(--td-muted); font-style: italic; }
 .term-dates__twister { margin-bottom: var(--td-gap); }
 .term-dates__twister > summary { cursor: pointer; font-weight: 600; }
 .term-dates__twister[open] > summary { margin-bottom: var(--td-gap); }
 .term-dates__year { margin-bottom: calc(var(--td-gap) * 1.5); }
 .term-dates summary:focus-visible, .term-dates .button:focus-visible { outline: 0.1875rem solid var(--td-accent); outline-offset: 0.125rem; }
 .term-dates__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.term { margin: 0 !important; }
 @media (min-width: 48em) { .term-dates__columns { grid-template-columns: 1fr 1fr 1fr; } }
+<?=termDatesStyle($settings);?>
 </style>
 
 <div class="term-dates" id="<?=$widgetID;?>" data-state="<?=termDatesEsc($state === 'term' ? 'Term time' : ($state === 'holiday' ? 'Holiday time' : ''));?>">
 <?php if ($state === 'term') { ?>
     <section class="term-dates__section" aria-labelledby="<?=$widgetID;?>-next">
         <div class="term-dates__next" data-state-show="Term time">
-            <h2 id="<?=$widgetID;?>-next">The next school holiday starts on <?=termDatesEsc(termDatesFmtLong($stateDate));?></h2>
+            <h2 id="<?=$widgetID;?>-next"><?=termDatesEsc($settings['infobox_term_text']);?> <?=termDatesEsc(termDatesFmt($stateDate));?></h2>
             <p><?=termDatesEsc(termDatesCountdown($today, $stateDate));?></p>
         </div>
     </section>
 <?php } elseif ($state === 'holiday') { ?>
     <section class="term-dates__section" aria-labelledby="<?=$widgetID;?>-next">
         <div class="term-dates__next" data-state-show="Holiday time">
-            <h2 id="<?=$widgetID;?>-next">The next school half term starts on <?=termDatesEsc(termDatesFmtLong($stateDate));?></h2>
+            <h2 id="<?=$widgetID;?>-next"><?=termDatesEsc($settings['infobox_holiday_text']);?> <?=termDatesEsc(termDatesFmt($stateDate));?></h2>
             <p><?=termDatesEsc(termDatesCountdown($today, $stateDate));?></p>
         </div>
     </section>

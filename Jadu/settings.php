@@ -13,6 +13,15 @@
                  "spring": { ... }, "summer": { ... } } }
   Each term has two parts, Term A and Term B, with the half-term break between them.
 
+  APPEARANCE SETTINGS
+  The "Appearance" section (infobox wording, infobox and term card colours, custom CSS) is held
+  in the hidden #settingsdata field as base64-encoded JSON; the CMS substitutes it for
+  %SETTINGSDATA% in front-end.php, in the same way as #yearsjson / %YEARSJSON%. It is base64 so
+  that text typed here (apostrophes, quotes, CSS) cannot break the PHP string it is placed in.
+  Nothing is stored until a setting is changed, and front-end.php falls back to its defaults for
+  anything missing. If you add a setting, add it to DEFAULTS and the field list below, and to
+  termDatesDefaults() / termDatesSettings() in front-end.php.
+
   ADAPTING THIS FOR ANOTHER JURISDICTION (different term pattern)
   Change this file and front-end.php together - they must agree on the JSON shape above.
    1. Terms: edit the TERMS array in the script below. Four terms (e.g. Australia, New
@@ -44,12 +53,15 @@
 #lb_widget_content .td-admin__error { font-size: 0.8125rem; color: var(--td-error); font-weight: 600; }
 #lb_widget_content .td-admin__field.has-error input { border: 2px solid var(--td-error); }
 #lb_widget_content .td-admin__summary { color: var(--td-error); font-weight: 600; margin: 0 0 var(--td-space); }
-#lb_widget_content .td-admin__success { margin: var(--td-space) 0 0; padding: 0.75rem 1rem; border-left: 0.375rem solid #0f7a52; background: #e6f4ee; color: #0b4d34; font-weight: 600; }
-#lb_widget_content .td-admin__success:empty { display: none; }
 #lb_widget_content .td-admin__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 #lb_widget_content table.td-admin__list { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
 #lb_widget_content .td-admin__list th, #lb_widget_content .td-admin__list td { border: 1px solid var(--td-border); padding: 0.375rem 0.5rem; text-align: left; vertical-align: top; }
 #lb_widget_content button:focus-visible, #lb_widget_content input:focus-visible { outline: 0.1875rem solid #1f5fbf; outline-offset: 0.125rem; }
+#lb_widget_content .td-admin__colours { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--td-gap); margin: var(--td-gap) 0; }
+#lb_widget_content .td-admin__field input[type="text"], #lb_widget_content .td-admin__field textarea { width: 100%; font-size: 1rem; padding: 0.5rem; box-sizing: border-box; }
+#lb_widget_content .td-admin__field input[type="color"] { width: 4rem; height: 2.5rem; padding: 0.125rem; }
+#lb_widget_content .td-admin__field textarea { font-family: monospace; }
+#lb_widget_content details#td-appearance > summary { cursor: pointer; font-weight: 700; margin-bottom: var(--td-space); }
 @media (min-width: 48em) { #lb_widget_content .td-admin__columns { grid-template-columns: 1fr 1fr 1fr; } }
 @media (max-width: 48em) { #lb_widget_content .td-admin__list { display: block; overflow-x: auto; } }
 </style>
@@ -66,10 +78,9 @@
                 <div class="td-admin__columns" id="td-terms"><!-- Autumn, Spring and Summer cards are built by the script below --></div>
 
                 <div class="td-admin__actions">
-                    <button type="button" id="td-submit" class="btn btn--primary">Save</button>
+                    <button type="button" id="td-submit" class="btn btn--primary">Submit</button>
                     <button type="button" id="td-cancel" hidden>Cancel edit</button>
                 </div>
-                <p id="td-form-success" class="td-admin__success" role="status" aria-live="polite" tabindex="-1"></p>
             </div>
         </td>
     </tr>
@@ -85,6 +96,52 @@
             <input id="yearsjson" value="" type="hidden">
         </td>
     </tr>
+    <tr>
+        <td class="data_cell">
+            <details id="td-appearance">
+                <summary>Appearance</summary>
+                <p class="td-admin__hint">Optional. Anything you leave alone uses the default shown.</p>
+
+                <h4 style="margin-bottom:0">Next-event infobox</h4>
+                <p class="td-admin__hint">The box above the term cards. The date is added after the wording.</p>
+                <div class="td-admin__field">
+                    <label for="td-set-infobox-term-text">Wording during term time</label>
+                    <input type="text" id="td-set-infobox-term-text" maxlength="255">
+                </div>
+                <div class="td-admin__field">
+                    <label for="td-set-infobox-holiday-text">Wording during a holiday</label>
+                    <input type="text" id="td-set-infobox-holiday-text" maxlength="255">
+                </div>
+                <div class="td-admin__colours">
+                    <div class="td-admin__field"><label for="td-set-next-background">Infobox background</label><input type="color" id="td-set-next-background"></div>
+                    <div class="td-admin__field"><label for="td-set-next-text">Infobox text</label><input type="color" id="td-set-next-text"></div>
+                </div>
+
+                <h4 style="margin-bottom:0">Term cards</h4>
+                <p class="td-admin__hint">The heading colour of each card. The heading text turns white or dark automatically so it stays readable.</p>
+                <div class="td-admin__colours">
+                    <div class="td-admin__field"><label for="td-set-autumn-colour">Autumn</label><input type="color" id="td-set-autumn-colour"></div>
+                    <div class="td-admin__field"><label for="td-set-spring-colour">Spring</label><input type="color" id="td-set-spring-colour"></div>
+                    <div class="td-admin__field"><label for="td-set-summer-colour">Summer</label><input type="color" id="td-set-summer-colour"></div>
+                    <div class="td-admin__field"><label for="td-set-card-background">Card background</label><input type="color" id="td-set-card-background"></div>
+                </div>
+
+                <h4 style="margin-bottom:0">Custom styles</h4>
+                <div class="td-admin__field">
+                    <label for="td-set-custom-css">Custom CSS</label>
+                    <textarea id="td-set-custom-css" rows="10" aria-describedby="td-help-custom-css td-error-custom-css"></textarea>
+                    <span class="td-admin__hint" id="td-help-custom-css">Added after the default styles, so these rules override them. Selectors: .term-dates, .term-dates__next, .term-dates__year-title, .term-dates__columns, .term-dates__card (also --autumn, --spring, --summer), .term-dates__term, .term-dates__period, .term-dates__period--break, .term-dates__label, .term-dates__range and .term-dates__twister. Custom properties you can set on .term-dates: --td-next-bg, --td-next-fg, --td-radius, --td-gap, --td-card-bg, --td-border, --td-muted.</span>
+                    <span class="td-admin__error" id="td-error-custom-css"></span>
+                </div>
+
+                <div class="td-admin__actions">
+                    <button type="button" id="td-set-reset">Restore default appearance</button>
+                </div>
+            </details>
+            <!-- Appearance settings are stored as base64 JSON in this field; the CMS substitutes it for %SETTINGSDATA% in front-end.php -->
+            <input id="settingsdata" value="" type="hidden">
+        </td>
+    </tr>
     </tbody>
 </table>
 </div>
@@ -96,12 +153,6 @@
     var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var FIRST = TERMS[0][0], LAST = TERMS[TERMS.length - 1][0];
     var years = [], editingId = null, loaded = false, dirty = false;
-    // Acknowledgement messages shown after Save / Delete. "Continue" is Jadu's own button, which saves the widget and returns to the page editor. Edit the wording here (e.g. localise it).
-    var MSG = {
-        added: function (label) { return 'School year ' + label + ' has been added. Select Continue to save the widget and publish your changes.'; },
-        updated: function (label) { return 'School year ' + label + ' has been updated. Select Continue to save the widget and publish your changes.'; },
-        deleted: function (label) { return 'School year ' + label + ' has been deleted. Select Continue to save the widget and publish your changes.'; }
-    };
 
     function $(id) { return document.getElementById(id); }
 
@@ -143,15 +194,6 @@
         TERMS.forEach(function (t) { HALVES.forEach(function (h) { k.push(t[0] + '-' + h[0] + '-start', t[0] + '-' + h[0] + '-end'); }); });
         return k;
     }
-    function showSuccess(msg) {
-        var el = $('td-form-success');
-        el.textContent = '';                       // clear first so the same message is announced again
-        setTimeout(function () {
-            el.textContent = msg;
-            if (el.scrollIntoView) { el.scrollIntoView({ block: 'nearest' }); }
-        }, 50);
-    }
-    function clearSuccess() { $('td-form-success').textContent = ''; }
     function persist() {
         $('yearsjson').value = JSON.stringify(years);
         dirty = true;
@@ -257,7 +299,7 @@
     }
     function startEdit(id) {
         var y = years.filter(function (x) { return x.id === id; })[0]; if (!y) { return; }
-        clearErrors(); clearSuccess(); editingId = id;
+        clearErrors(); editingId = id;
         TERMS.forEach(function (t) { HALVES.forEach(function (h) {
             $('td-' + t[0] + '-' + h[0] + '-start').value = y.terms[t[0]][h[0]].start;
             $('td-' + t[0] + '-' + h[0] + '-end').value = y.terms[t[0]][h[0]].end;
@@ -272,11 +314,10 @@
         years = years.filter(function (x) { return x.id !== id; });
         if (editingId === id) { resetForm(); }
         persist(); renderList();
-        showSuccess(MSG.deleted(yearLabel(y)));
     }
 
     $('td-submit').addEventListener('click', function () {
-        clearErrors(); clearSuccess();
+        clearErrors();
         var v = readForm(), e = validate(v);
         if (Object.keys(e).length) { showErrors(e); return; }
         var y = { id: editingId || ('y' + Date.now()), terms: {} };
@@ -286,13 +327,72 @@
                 b: { start: v[t[0] + '-b-start'], end: v[t[0] + '-b-end'] }
             };
         });
-        var wasEditing = !!editingId;
         if (editingId) { years = years.map(function (x) { return x.id === editingId ? y : x; }); }
         else { years.push(y); }
         resetForm(); persist(); renderList();
-        showSuccess(wasEditing ? MSG.updated(yearLabel(y)) : MSG.added(yearLabel(y)));
     });
     $('td-cancel').addEventListener('click', resetForm);
+
+    /* ---------- appearance settings ---------- */
+    var DEFAULTS = {
+        infobox_term_text: 'The next school holiday starts on',
+        infobox_holiday_text: 'The next school half term starts on',
+        next_background: '#0f7a52',
+        next_text: '#ffffff',
+        autumn_colour: '#c2570c',
+        spring_colour: '#b7d2ff',
+        summer_colour: '#ffff88',
+        card_background: '#ffffff',
+        custom_css: ''
+    };
+    var settingsDirty = false, settingsLoaded = false;
+    function setId(key) { return 'td-set-' + key.replace(/_/g, '-'); }
+    function isHex(s) { return /^#[0-9a-fA-F]{6}$/.test(s); }
+    function writeSettings(obj) {
+        Object.keys(DEFAULTS).forEach(function (k) {
+            var v = (obj && typeof obj[k] === 'string') ? obj[k] : DEFAULTS[k];
+            if (k.indexOf('_colour') > -1 || k === 'next_background' || k === 'next_text' || k === 'card_background') {
+                if (!isHex(v)) { v = DEFAULTS[k]; }
+            }
+            $(setId(k)).value = v;
+        });
+        customCssCheck();
+    }
+    function readSettings() {
+        var o = {};
+        Object.keys(DEFAULTS).forEach(function (k) { o[k] = $(setId(k)).value; });
+        // "<" is never needed in CSS and is removed (front-end.php removes it too).
+        o.custom_css = o.custom_css.replace(/</g, '');
+        return o;
+    }
+    function customCssCheck() {
+        var bad = $(setId('custom_css')).value.indexOf('<') > -1;
+        $('td-error-custom-css').textContent = bad ? 'The "<" character is not allowed and will be removed.' : '';
+    }
+    // base64 of UTF-8 JSON, so nothing typed here can break out of the PHP string in front-end.php
+    function encodeSettings(obj) { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+    function decodeSettings(raw) { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
+    function persistSettings() {
+        customCssCheck();
+        $('settingsdata').value = encodeSettings(readSettings());
+        settingsDirty = true;
+        var ev = document.createEvent('Event'); ev.initEvent('change', true, true); $('settingsdata').dispatchEvent(ev);
+    }
+    Object.keys(DEFAULTS).forEach(function (k) {
+        $(setId(k)).addEventListener('input', persistSettings);
+        $(setId(k)).addEventListener('change', persistSettings);
+    });
+    $('td-set-reset').addEventListener('click', function () { writeSettings(DEFAULTS); persistSettings(); });
+    function loadSettings() {
+        if (settingsLoaded || settingsDirty) { return; }
+        var raw = $('settingsdata').value;
+        if (!raw) { return; }
+        try {
+            var data = decodeSettings(raw);
+            if (data && typeof data === 'object') { writeSettings(data); settingsLoaded = true; }
+        } catch (err) { /* keep the defaults */ }
+    }
+    writeSettings(DEFAULTS);
 
     /* ---------- load previously saved data (the CMS may fill the hidden field after this script runs) ---------- */
     function load() {
@@ -304,7 +404,7 @@
             if (Array.isArray(data)) { years = data.filter(usable).map(normalise); loaded = true; renderList(); }
         } catch (err) { /* leave the list empty */ }
     }
-    load(); renderList();
-    [250, 750, 1500, 3000].forEach(function (ms) { setTimeout(load, ms); });
+    load(); loadSettings(); renderList();
+    [250, 750, 1500, 3000].forEach(function (ms) { setTimeout(load, ms); setTimeout(loadSettings, ms); });
 })();
 </script>
