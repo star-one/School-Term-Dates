@@ -1,8 +1,10 @@
 # School Term Dates (Drupal 10.2+ / 11)
 
-Package: Multimedia Star One. Author: Simon Gray. Licence: GPL-2.0-or-later (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html; drupal.org packaging adds LICENSE.txt).
+Package: Multimedia Star One.
+Author: Simon Gray.
+Licence: GPL-2.0-or-later (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html; drupal.org packaging adds LICENSE.txt).
 
-A Drupal version of the School Term Dates Jadu Homepage widget.
+A Drupal version of the School Term Dates widget.
 
 ## What it does
 
