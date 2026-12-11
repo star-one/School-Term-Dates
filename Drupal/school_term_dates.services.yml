@@ -1,0 +1,12 @@
+services:
+  school_term_dates.calendar_builder:
+    class: Drupal\school_term_dates\TermCalendarBuilder
+
+  school_term_dates.alias_generator:
+    class: Drupal\school_term_dates\AliasGenerator
+    arguments: ['@transliteration', '@entity_type.manager', '@path.validator']
+
+  school_term_dates.page_cache_response_policy:
+    class: Drupal\school_term_dates\PageCache\DateDependentResponsePolicy
+    tags:
+      - { name: page_cache_response_policy }

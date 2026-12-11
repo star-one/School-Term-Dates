@@ -1,0 +1,4 @@
+administer school term dates:
+  title: 'Administer School Term Dates settings'
+  description: 'Change the colours, wording and custom styles used to display School Term Dates pages.'
+  restrict access: true

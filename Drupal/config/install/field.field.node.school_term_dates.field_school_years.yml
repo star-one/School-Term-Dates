@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_school_years
+    - node.type.school_term_dates
+  module:
+    - school_term_dates
+id: node.school_term_dates.field_school_years
+field_name: field_school_years
+entity_type: node
+bundle: school_term_dates
+label: 'School years'
+description: 'Add each school year, then use the list to edit or delete it. The half term is worked out from the gap between Term A and Term B.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: school_term_dates_year

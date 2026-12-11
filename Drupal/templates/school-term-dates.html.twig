@@ -1,0 +1,49 @@
+{#
+/**
+ * @file
+ * Default theme implementation for a School Term Dates page.
+ *
+ * Available variables:
+ * - widget_id: A unique id for this block of content.
+ * - next: The next-event infobox, or NULL: label, iso, text, countdown, id.
+ * - current: The current school year (rendered).
+ * - future: Rendered future school years.
+ * - past: Rendered past school years.
+ * - custom_css: Colours and custom styles set under Configuration.
+ */
+#}
+{% if custom_css %}<style>{{ custom_css }}</style>{% endif %}
+<div class="term-dates" id="{{ widget_id }}">
+  {% if next %}
+    <section class="term-dates__section" aria-labelledby="{{ next.id }}">
+      <div class="term-dates__next">
+        <h2 id="{{ next.id }}" class="term-dates__next-title">{{ next.label }} <time datetime="{{ next.iso }}">{{ next.text }}</time></h2>
+        <p class="term-dates__countdown">{{ next.countdown }}</p>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if current %}
+    {{ current }}
+  {% else %}
+    <p class="term-dates__empty">{{ 'No school term dates have been published yet.'|t }}</p>
+  {% endif %}
+
+  {% if future %}
+    <details class="term-dates__twister">
+      <summary>{{ 'Future school years'|t }} &rarr;</summary>
+      {% for year in future %}
+        {{ year }}
+      {% endfor %}
+    </details>
+  {% endif %}
+
+  {% if past %}
+    <details class="term-dates__twister">
+      <summary>{{ 'Past school years'|t }} &rarr;</summary>
+      {% for year in past %}
+        {{ year }}
+      {% endfor %}
+    </details>
+  {% endif %}
+</div>

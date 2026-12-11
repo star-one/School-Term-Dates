@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - school_term_dates
+name: 'School Term Dates'
+type: school_term_dates
+description: 'A page showing term and half-term dates for one or more school years.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

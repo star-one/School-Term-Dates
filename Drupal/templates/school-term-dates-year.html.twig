@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * Default theme implementation for one school year.
+ *
+ * Available variables:
+ * - year: label, heading_id and terms. Each term has key, label and periods;
+ *   each period has type (term or break), label and either from/to dates
+ *   (iso and text) or a note.
+ * - calendar: The "Add to calendar" button (rendered), or NULL.
+ */
+#}
+<section class="term-dates__year" aria-labelledby="{{ year.heading_id }}">
+  <h2 id="{{ year.heading_id }}" class="term-dates__year-title">{{ 'School year @label'|t({'@label': year.label}) }}</h2>
+  <div class="term-dates__columns">
+    {% for term in year.terms %}
+      <div class="term-dates__column">
+        <article class="term-dates__card term-dates__card--{{ term.key }}">
+          <h3 class="term-dates__term">{{ term.label }}</h3>
+          <dl class="term-dates__periods">
+            {% for period in term.periods %}
+              <div class="term-dates__period term-dates__period--{{ period.type }}">
+                <dt class="term-dates__label">{{ period.label }}</dt>
+                {% if period.note %}
+                  <dd class="term-dates__note">{{ period.note }}</dd>
+                {% else %}
+                  <dd class="term-dates__range"><time datetime="{{ period.from.iso }}">{{ period.from.text }}</time> <span class="term-dates__to">{{ 'to'|t }}</span> <time datetime="{{ period.to.iso }}">{{ period.to.text }}</time></dd>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </dl>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+  {% if calendar %}
+    <p class="term-dates__calendar">{{ calendar }}</p>
+  {% endif %}
+</section>

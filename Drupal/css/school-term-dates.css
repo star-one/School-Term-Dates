@@ -1,0 +1,126 @@
+/*
+ * School Term Dates: default styles. Colours come from custom properties,
+ * which are set under Configuration > Content authoring > School Term Dates.
+ * Custom CSS entered there is added after this file and overrides it.
+ */
+.term-dates {
+  --td-gap: 1rem;
+  --td-space: 1rem;
+  --td-radius: 0.75rem;
+  --td-fg: #1d2733;
+  --td-muted: #5d6b7a;
+  --td-border: #dde3ea;
+  --td-accent: #1f5fbf;
+  --td-card-bg: #ffffff;
+  --td-break-bg: #f3f6f9;
+  --td-next-bg: #0f7a52;
+  --td-next-fg: #ffffff;
+  --td-next-size: 1.75rem;
+  --td-autumn: #c2570c;
+  --td-autumn-fg: #ffffff;
+  --td-spring: #b7d2ff;
+  --td-spring-fg: #1d2733;
+  --td-summer: #ffff88;
+  --td-summer-fg: #1d2733;
+  color: var(--td-fg);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.term-dates *, .term-dates *::before, .term-dates *::after { box-sizing: border-box; }
+
+/* Next-event infobox */
+.term-dates__section { margin-bottom: var(--td-gap); }
+.term-dates__next {
+  color: var(--td-next-fg);
+  background: var(--td-next-bg);
+  border-radius: var(--td-radius);
+  padding: 2em;
+}
+.term-dates .term-dates__next-title {
+  color: inherit;
+  font-size: var(--td-next-size);
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+.term-dates__countdown { margin: 0; font-size: 1.125rem; }
+
+/* School year */
+.term-dates__year { margin-bottom: calc(var(--td-gap) * 1.5); }
+.term-dates .term-dates__year-title { margin: 0 0 var(--td-gap); }
+.term-dates__columns { display: grid; grid-template-columns: 1fr; gap: var(--td-gap); }
+.term-dates__column { min-width: 0; }
+
+/* Term cards */
+.term-dates__card {
+  --td-term: var(--td-accent);
+  --td-term-fg: #ffffff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--td-border);
+  border-radius: var(--td-radius);
+  background: var(--td-card-bg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.term-dates__card--autumn { --td-term: var(--td-autumn); --td-term-fg: var(--td-autumn-fg); }
+.term-dates__card--spring { --td-term: var(--td-spring); --td-term-fg: var(--td-spring-fg); }
+.term-dates__card--summer { --td-term: var(--td-summer); --td-term-fg: var(--td-summer-fg); }
+.term-dates .term-dates__term {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--td-term);
+  color: var(--td-term-fg);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+.term-dates__periods { display: grid; gap: 0.75rem; margin: 0; padding: var(--td-space); }
+.term-dates__period {
+  margin: 0;
+  padding: 0.125rem 0 0.125rem 0.75rem;
+  border-left: 0.25rem solid var(--td-term);
+}
+.term-dates__period--break {
+  padding: 0.5rem 0.75rem;
+  border-left-style: dashed;
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--td-break-bg);
+}
+.term-dates__label {
+  margin: 0;
+  color: var(--td-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.term-dates__range { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.term-dates__to { margin: 0 0.25em; color: var(--td-muted); font-style: italic; font-weight: 400; }
+.term-dates__note { margin: 0; color: var(--td-muted); font-style: italic; }
+.term-dates__calendar { margin: var(--td-gap) 0 0; }
+
+/* Future and past years */
+.term-dates__twister { margin-bottom: var(--td-gap); }
+.term-dates__twister > summary { cursor: pointer; font-weight: 600; }
+.term-dates__twister[open] > summary { margin-bottom: var(--td-gap); }
+
+.term-dates summary:focus-visible { outline: 0.1875rem solid var(--td-accent); outline-offset: 0.125rem; }
+
+@media (min-width: 48em) {
+  .term-dates__columns { grid-template-columns: 1fr 1fr 1fr; }
+}
+
+/*
+ * "Add to calendar" modal: the dialog title is shown as bold body text, not
+ * as a large heading. The dialogClass is set on the button's dialog options.
+ */
+.ui-dialog.term-dates-modal .ui-dialog-title,
+.ui-dialog.term-dates-modal h1.ui-dialog-title {
+  margin: 0;
+  font-family: inherit !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: inherit !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}

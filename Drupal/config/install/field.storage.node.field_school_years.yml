@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - school_term_dates
+id: node.field_school_years
+field_name: field_school_years
+entity_type: node
+type: school_term_dates_year
+settings: {  }
+module: school_term_dates
+locked: false
+cardinality: -1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

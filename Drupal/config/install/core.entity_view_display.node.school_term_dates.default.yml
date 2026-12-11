@@ -1,0 +1,54 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.school_term_dates.field_content_above
+    - field.field.node.school_term_dates.field_content_below
+    - field.field.node.school_term_dates.field_related_links
+    - field.field.node.school_term_dates.field_school_years
+    - node.type.school_term_dates
+  module:
+    - link
+    - school_term_dates
+    - text
+id: node.school_term_dates.default
+targetEntityType: node
+bundle: school_term_dates
+mode: default
+content:
+  field_content_above:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 0
+    region: content
+  field_school_years:
+    type: school_term_dates_year_formatter
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_content_below:
+    type: text_default
+    label: hidden
+    settings: {  }
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_related_links:
+    type: link
+    label: above
+    settings:
+      trim_length: 80
+      url_only: false
+      url_plain: false
+      rel: ''
+      target: ''
+    third_party_settings: {  }
+    weight: 3
+    region: content
+hidden:
+  links: true
+  langcode: true

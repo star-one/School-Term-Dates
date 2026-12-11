@@ -1,0 +1,92 @@
+school_term_dates.settings:
+  type: config_object
+  label: 'School Term Dates settings'
+  mapping:
+    infobox_term_text:
+      type: string
+      label: 'Infobox text during term time'
+    infobox_holiday_text:
+      type: string
+      label: 'Infobox text during holiday time'
+    next_background:
+      type: string
+      label: 'Infobox background colour'
+    next_text:
+      type: string
+      label: 'Infobox text colour'
+    autumn_colour:
+      type: string
+      label: 'Autumn accent colour'
+    spring_colour:
+      type: string
+      label: 'Spring accent colour'
+    summer_colour:
+      type: string
+      label: 'Summer accent colour'
+    card_background:
+      type: string
+      label: 'Card background colour'
+    custom_css:
+      type: string
+      label: 'Custom CSS'
+
+field.storage_settings.school_term_dates_year:
+  type: mapping
+  label: 'School year storage settings'
+  mapping: {  }
+
+field.field_settings.school_term_dates_year:
+  type: mapping
+  label: 'School year field settings'
+  mapping: {  }
+
+field.value.school_term_dates_year:
+  type: mapping
+  label: 'School year value'
+  mapping:
+    autumn_a_start:
+      type: string
+      label: 'Autumn Term A start'
+    autumn_a_end:
+      type: string
+      label: 'Autumn Term A end'
+    autumn_b_start:
+      type: string
+      label: 'Autumn Term B start'
+    autumn_b_end:
+      type: string
+      label: 'Autumn Term B end'
+    spring_a_start:
+      type: string
+      label: 'Spring Term A start'
+    spring_a_end:
+      type: string
+      label: 'Spring Term A end'
+    spring_b_start:
+      type: string
+      label: 'Spring Term B start'
+    spring_b_end:
+      type: string
+      label: 'Spring Term B end'
+    summer_a_start:
+      type: string
+      label: 'Summer Term A start'
+    summer_a_end:
+      type: string
+      label: 'Summer Term A end'
+    summer_b_start:
+      type: string
+      label: 'Summer Term B start'
+    summer_b_end:
+      type: string
+      label: 'Summer Term B end'
+
+field.widget.settings.school_term_dates_year_widget:
+  type: mapping
+  label: 'School year widget settings'
+  mapping: {  }
+
+field.formatter.settings.school_term_dates_year_formatter:
+  type: mapping
+  label: 'School year formatter settings'
+  mapping: {  }

@@ -1,0 +1,17 @@
+# Lists all School Term Dates pages under Content (admin/content filtered by type).
+school_term_dates.admin_list:
+  title: 'School term dates'
+  description: 'View and manage School Term Dates pages.'
+  parent: system.admin_content
+  route_name: system.admin_content
+  weight: 20
+  options:
+    query:
+      type: school_term_dates
+
+# Settings live under Configuration > Content authoring.
+school_term_dates.settings:
+  title: 'School Term Dates'
+  description: 'Change the colours, wording and custom styles of School Term Dates pages.'
+  parent: system.admin_config_content
+  route_name: school_term_dates.settings

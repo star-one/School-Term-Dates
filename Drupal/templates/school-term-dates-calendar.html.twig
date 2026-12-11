@@ -1,0 +1,23 @@
+{#
+/**
+ * @file
+ * Default theme implementation for the "Add to calendar" modal.
+ *
+ * Available variables:
+ * - label: The school year, for example 2026/27.
+ * - webcal_url: A webcal:// link that opens the visitor's calendar app.
+ * - ics_url: The calendar file, for sharing on phones and tablets.
+ * - download_url: The calendar file as a download.
+ * - filename: The calendar file name.
+ */
+#}
+<div class="term-dates-calendar">
+  <p>{{ 'Add the term dates for school year @label to your calendar. Your device or calendar app will ask you to confirm. The events are marked as free, so they will not block your time.'|t({'@label': label}) }}</p>
+  <p>
+    <a href="{{ webcal_url }}" class="btn btn-start js-term-dates-add" data-ics-url="{{ ics_url }}" data-download-url="{{ download_url }}" data-filename="{{ filename }}" data-title="{{ 'School term dates @label'|t({'@label': label}) }}">{{ 'Add to my calendar'|t }}</a>
+  </p>
+  <p class="term-dates-calendar__fallback">{{ 'If that does not work, save the calendar file to your device and open it from there.'|t }}</p>
+  <p>
+    <a href="{{ download_url }}" class="btn btn-start" download="{{ filename }}">{{ 'Save the .ics file'|t }}</a>
+  </p>
+</div>

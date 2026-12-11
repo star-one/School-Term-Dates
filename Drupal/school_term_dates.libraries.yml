@@ -1,0 +1,16 @@
+display:
+  css:
+    theme:
+      css/school-term-dates.css: {}
+
+calendar:
+  js:
+    js/calendar.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+admin:
+  css:
+    theme:
+      css/school-term-dates-admin.css: {}

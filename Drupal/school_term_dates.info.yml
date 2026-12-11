@@ -1,0 +1,16 @@
+# School Term Dates for Drupal 10/11
+# Author: Simon Gray
+# Licence: GPL-2.0-or-later
+name: School Term Dates
+type: module
+description: 'Adds a "School Term Dates" content type. Create as many School Term Dates pages as you need from the Content menu.'
+package: Multimedia Star One
+core_version_requirement: ^10.2 || ^11
+configure: school_term_dates.settings
+dependencies:
+  - drupal:node
+  - drupal:field
+  - drupal:text
+  - drupal:link
+  - drupal:path
+  - drupal:path_alias

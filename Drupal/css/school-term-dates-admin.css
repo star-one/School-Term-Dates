@@ -1,0 +1,9 @@
+/* School Term Dates: add/edit/delete section of the page form. */
+.term-dates-admin__columns { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: 1rem 0; }
+.term-dates-admin__card { min-width: 0; margin: 0; }
+.term-dates-admin__list { width: 100%; }
+.term-dates-admin__list tr.is-editing { background: var(--color-bgblue-hover, #eef4fb); }
+.term-dates-admin__list .form-actions { margin: 0; }
+@media (min-width: 48em) {
+  .term-dates-admin__columns { grid-template-columns: 1fr 1fr 1fr; }
+}

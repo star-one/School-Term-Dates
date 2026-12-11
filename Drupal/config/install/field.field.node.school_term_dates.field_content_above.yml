@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_content_above
+    - node.type.school_term_dates
+  module:
+    - text
+id: node.school_term_dates.field_content_above
+field_name: field_content_above
+entity_type: node
+bundle: school_term_dates
+label: 'Content above the term dates'
+description: 'Optional. Shown above the term dates.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: text_long

@@ -1,0 +1,7 @@
+school_term_dates.add:
+  route_name: node.add
+  route_parameters:
+    node_type: school_term_dates
+  title: 'Add School Term Dates'
+  appears_on:
+    - system.admin_content

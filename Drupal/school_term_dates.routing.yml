@@ -1,0 +1,32 @@
+school_term_dates.settings:
+  path: '/admin/config/content/school-term-dates'
+  defaults:
+    _form: '\Drupal\school_term_dates\Form\SettingsForm'
+    _title: 'School Term Dates settings'
+  requirements:
+    _permission: 'administer school term dates'
+
+school_term_dates.calendar:
+  path: '/school-term-dates/{node}/{year}/calendar'
+  defaults:
+    _controller: '\Drupal\school_term_dates\Controller\CalendarController::modal'
+    _title: 'Add to calendar'
+  requirements:
+    _entity_access: 'node.view'
+    year: '\d{4}-\d{2}-\d{2}'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+
+school_term_dates.calendar_ics:
+  path: '/school-term-dates/{node}/{year}/calendar.ics'
+  defaults:
+    _controller: '\Drupal\school_term_dates\Controller\CalendarController::ics'
+  requirements:
+    _entity_access: 'node.view'
+    year: '\d{4}-\d{2}-\d{2}'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'

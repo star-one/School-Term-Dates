@@ -1,0 +1,82 @@
+<?php
+
+/**
+ * @file
+ * School Term Dates: a content type for school term and half-term dates.
+ *
+ * Author: Simon Gray. Licence: GPL-2.0-or-later.
+ */
+
+/**
+ * Implements hook_help().
+ */
+function school_term_dates_help($route_name, $route_match) {
+  if ($route_name === 'help.page.school_term_dates') {
+    $output = '<p>' . t('Go to Content > Add content > School Term Dates to create a page. You can create as many pages as you need, and each page can hold several school years.') . '</p>';
+    $output .= '<p>' . t('For each school year, enter the start and end of Term A and Term B in the Autumn, Spring and Summer terms. The half term is the gap between Term A and Term B, so it is worked out for you.') . '</p>';
+    $output .= '<p>' . t('The page gets a URL alias from its title unless you enter one. You can also add content above and below the term dates, and related content links.') . '</p>';
+    $output .= '<p>' . t('Colours, infobox wording and custom styles are under Configuration > Content authoring > School Term Dates.') . '</p>';
+    return $output;
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function school_term_dates_theme(): array {
+  return [
+    'school_term_dates' => [
+      'variables' => [
+        'widget_id' => '',
+        'next' => NULL,
+        'current' => NULL,
+        'future' => [],
+        'past' => [],
+        'custom_css' => NULL,
+      ],
+    ],
+    'school_term_dates_year' => [
+      'variables' => [
+        'year' => [],
+        'calendar' => NULL,
+      ],
+    ],
+    'school_term_dates_calendar' => [
+      'variables' => [
+        'label' => '',
+        'webcal_url' => '',
+        'ics_url' => '',
+        'download_url' => '',
+        'filename' => '',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_ENTITY_TYPE_presave() for node entities.
+ *
+ * Gives a School Term Dates page a URL alias based on its title when the
+ * alias field is empty. Editors can type their own alias, and an alias that
+ * is already set is never changed.
+ */
+function school_term_dates_node_presave(\Drupal\node\NodeInterface $node) {
+  if ($node->bundle() !== 'school_term_dates' || !$node->hasField('path')) {
+    return;
+  }
+  $item = $node->get('path')->first();
+  if ($item && trim((string) $item->alias) !== '') {
+    return;
+  }
+  $alias = \Drupal::service('school_term_dates.alias_generator')->aliasFor($node);
+  if ($alias === NULL) {
+    return;
+  }
+  if ($item) {
+    // Keep the existing path_alias id so an alias the editor cleared is replaced.
+    $item->alias = $alias;
+  }
+  else {
+    $node->set('path', ['alias' => $alias, 'langcode' => $node->language()->getId()]);
+  }
+}
